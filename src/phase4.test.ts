@@ -1,0 +1,44 @@
+import {fireEvent,render,screen,waitFor,within} from '@testing-library/svelte';
+import {expect,it} from 'vitest';
+import App from './App.svelte';
+
+it('saves and reapplies sound profiles',async()=>{
+  render(App);await screen.findByRole('heading',{name:'A Place Between'});
+  await fireEvent.click(screen.getByRole('button',{name:'Audio studio'}));
+  await fireEvent.keyDown(screen.getByRole('button',{name:'Shape sound: 0 air, 0 punch'}),{key:'ArrowUp'});
+  await waitFor(()=>expect((screen.getByRole('spinbutton',{name:'EQ 31 Hz'}) as HTMLInputElement).value).toBe('0.6'));
+  await fireEvent.click(screen.getByRole('checkbox',{name:'Headphone crossfeed'}));
+  await fireEvent.click(screen.getByRole('button',{name:'Increase Crossfeed strength'}));
+  await fireEvent.click(screen.getByRole('checkbox',{name:'Mid-side focus'}));
+  await fireEvent.change(screen.getByRole('spinbutton',{name:'Stereo width'}),{target:{value:'-30'}});
+  await fireEvent.input(screen.getByRole('textbox',{name:'Sound profile name'}),{target:{value:'Late night'}});
+  await fireEvent.submit(screen.getByRole('button',{name:'Save sound'}).closest('form')!);
+  await screen.findByRole('button',{name:'Apply Late night'});
+  await fireEvent.click(screen.getByRole('button',{name:'Flat'}));
+  await fireEvent.click(screen.getByRole('checkbox',{name:'Headphone crossfeed'}));
+  await fireEvent.click(screen.getByRole('button',{name:'Reset Stereo width'}));
+  await fireEvent.click(screen.getByRole('button',{name:'Apply Late night'}));
+  await waitFor(()=>expect((screen.getByRole('spinbutton',{name:'EQ 31 Hz'}) as HTMLInputElement).value).toBe('0.6'));
+  expect((screen.getByRole('checkbox',{name:'Headphone crossfeed'}) as HTMLInputElement).checked).toBe(true);
+  expect((screen.getByRole('spinbutton',{name:'Crossfeed strength'}) as HTMLInputElement).value).toBe('40');
+  expect((screen.getByRole('spinbutton',{name:'Stereo width'}) as HTMLInputElement).value).toBe('-30');
+  await fireEvent.click(screen.getByRole('button',{name:'Reset Crossfeed strength'}));
+  expect((screen.getByRole('spinbutton',{name:'Crossfeed strength'}) as HTMLInputElement).value).toBe('35');
+});
+it('keeps statistics inline and exits the compact player with Escape',async()=>{
+  render(App);await screen.findByRole('heading',{name:'A Place Between'});
+  await fireEvent.click(screen.getByRole('button',{name:'Statistics'}));
+  expect(screen.getByRole('heading',{name:'Statistics'})).not.toBeNull();
+  expect(screen.getByText('Listening history is available in the desktop app.')).not.toBeNull();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByRole('heading',{name:'Listening sessions'})).toBeNull();
+  await fireEvent.click(screen.getByRole('button',{name:'Compact player'}));
+  const mini=await screen.findByRole('region',{name:'Compact player'});
+  expect(within(mini).getByText('A Place Between')).not.toBeNull();
+  await fireEvent.keyDown(window,{key:'Escape'});
+  await screen.findByRole('heading',{name:'Statistics'});
+  await fireEvent.click(screen.getByRole('button',{name:'Compact player'}));
+  await screen.findByRole('region',{name:'Compact player'});
+  await fireEvent.keyDown(window,{key:'k',ctrlKey:true});
+  await screen.findByRole('combobox',{name:'Search commands and music'});
+});

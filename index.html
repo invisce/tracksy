@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121515" />
+    <title>Tracksy</title>
+    <style>
+      html,body{margin:0;background:#11151b;color:#f6eae0}#boot{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;background:#11151b;font:12px Arial,sans-serif;letter-spacing:4px;pointer-events:none}#boot i{height:32px;width:58px;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:20px}#boot b{display:block;width:4px;height:16px;background:var(--accent,#ffb7c5)}:root[data-motion=full] #boot b{animation:wave .4s ease-in-out infinite alternate}#boot b:nth-child(2n){animation-delay:-.2s;background:#54bad3}@keyframes wave{from{height:6px}to{height:28px}}@media(prefers-reduced-motion:reduce){#boot b{animation:none!important;height:16px}}
+    </style>
+  </head>
+  <body>
+    <div id="boot" aria-label="Opening Tracksy"><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>TRACKSY</div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

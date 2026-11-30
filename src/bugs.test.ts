@@ -1,0 +1,28 @@
+import {render,screen,fireEvent,within} from '@testing-library/svelte';
+import {expect,it} from 'vitest';
+import App from './App.svelte';
+it('keeps the library in place for queue opening and exposes Settings and active Playlists',async()=>{
+const {container}=render(App);await screen.findByRole('heading',{name:'A Place Between'});
+const library=screen.getByRole('region',{name:'Library'});
+const queue=screen.getByRole('complementary',{name:'Up next'});
+const list=within(queue).getByRole('list',{name:'Playback queue'});
+const first=within(list).getAllByRole('listitem')[0];
+await fireEvent.click(screen.getByRole('button',{name:'Open queue, 6 tracks'}));
+expect(screen.getByRole('region',{name:'Library'})).toBe(library);
+expect(container.querySelector('.music-canvas.queue-expanded')).toBeNull();
+expect(screen.getByRole('complementary',{name:'Expanded Up next'})).toBe(queue);
+expect(within(queue).getByRole('list',{name:'Playback queue'})).toBe(list);
+expect(within(list).getAllByRole('listitem')[0]).toBe(first);
+expect(container.querySelectorAll('#queue-panel')).toHaveLength(1);
+await fireEvent.click(within(queue).getByRole('button',{name:'Collapse queue'}));
+expect(screen.getByRole('complementary',{name:'Up next'})).toBe(queue);
+expect(within(list).getAllByRole('listitem')[0]).toBe(first);
+const context=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});window.dispatchEvent(context);expect(context.defaultPrevented).toBe(true);
+await fireEvent.click(screen.getByRole('button',{name:'Settings'}));
+expect(screen.getByRole('region',{name:'Settings'})).not.toBeNull();
+expect(screen.queryByRole('dialog')).toBeNull();
+await fireEvent.click(screen.getByRole('button',{name:'Playlists'}));
+expect(screen.getByRole('button',{name:'Playlists'}).classList.contains('active')).toBe(true);
+expect(screen.getByRole('button',{name:'Your music'}).classList.contains('active')).toBe(false);
+expect(within(screen.getByRole('region',{name:'Playlist settings'})).getByRole('button',{name:'+ Playlist'})).not.toBeNull();
+});

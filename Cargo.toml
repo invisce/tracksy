@@ -1,0 +1,23 @@
+[workspace]
+members = [
+    "src-tauri",
+]
+resolver = "2"
+
+[profile.dev.package.tracksy]
+opt-level = 1
+
+[profile.dev.package.symphonia-bundle-flac]
+opt-level = 2
+
+[profile.dev.package.symphonia-bundle-mp3]
+opt-level = 2
+
+[profile.dev.package.symphonia-core]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

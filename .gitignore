@@ -1,0 +1,17 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+target/
+tests/target/
+
+# Logs & OS files
+*.log
+.DS_Store
+
+# Databases & environment
+*.sqlite3*
+.env*
+
+# Internal agent & verification artifacts
+.agents/
+verification/

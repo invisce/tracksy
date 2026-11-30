@@ -1,0 +1,1 @@
+{"main":{"identifier":"main","description":"Local Tracksy desktop window and user-selected audio files","local":true,"windows":["main"],"permissions":["core:default","core:window:allow-minimize","core:window:allow-close","core:window:allow-destroy","core:window:allow-start-dragging","dialog:allow-open"]}}
