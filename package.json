@@ -11,6 +11,7 @@
     "verify:phase2": "node scripts/phase2-benchmark.mjs",
     "desktop": "tauri dev --features desktop",
     "desktop:build": "tauri build --debug --no-bundle --features desktop",
+    "build:installer": "tauri build -- --features desktop",
     "tauri": "tauri"
   },
   "dependencies": {

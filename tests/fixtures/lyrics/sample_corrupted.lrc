@@ -1,7 +1,0 @@
-[ti:Broken File]
-[ar:Glitch Artist]
-[invalid_tag_here
-[99:99.99] Valid timestamp but unreachable
-[00:10.00] Line one <invalid_syllable
-[00:05.00] Unsorted timestamp coming after 00:10.00
-[00:15.50] <00:20.00> Syllable in future <00:12.00> Syllable in past

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tracksy",
+  "productName": "Tracksy",
   "version": "0.3.0",
   "identifier": "com.tracksy.app",
   "build": {
@@ -29,6 +29,8 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": ["icons/icon.ico"]
   }
 }

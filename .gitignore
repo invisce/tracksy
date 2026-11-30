@@ -12,6 +12,20 @@ tests/target/
 *.sqlite3*
 .env*
 
-# Internal agent & verification artifacts
+# Internal agent, dev/handoff, & verification artifacts
 .agents/
 verification/
+DEAD_ENDS.md
+FEATURE_EXPANSION.md
+HANDOFF_OVERVIEW.md
+ORIGINAL_REQUEST.md
+PHASE2_STATUS.md
+PHASE3_STATUS.md
+PHASE4_STATUS.md
+PROJECT.md
+REMAINING_WORK.md
+TEST_INFRA.md
+TEST_READY.md
+design/
+scripts/
+tests/

@@ -1,1 +1,0 @@
-Tag-writing fixtures: taggable.flac and taggable.mp3 were encoded locally with FFmpeg from ../audio/sample_valid.wav. Tests edit temporary copies and verify the original-byte backup and read-back metadata. Existing opaque-box decoder fixtures are unchanged.
