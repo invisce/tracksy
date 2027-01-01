@@ -14,10 +14,11 @@ A fast, local Windows music player built with Svelte 5 and Tauri 2.
 ## Download & Install
 
 1. Open the [Releases](../../releases) page on GitHub.
-2. Under the latest release, download the Windows installer:
+2. Under the latest release, download one of:
+   - `Tracksy.exe` (portable app, runs directly without installing), or
    - `Tracksy_*_x64-setup.exe` (NSIS installer, recommended), or
    - `Tracksy_*_x64_en-US.msi` (MSI installer).
-3. Run the installer and launch **Tracksy**.
+3. Run the downloaded file and launch **Tracksy**.
 
 ## Build from Source
 
