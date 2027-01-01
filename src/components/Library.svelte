@@ -22,6 +22,7 @@ import Check from '@lucide/svelte/icons/check';
   let rows = $derived(libraryRows(tracks, groupBy, collapsed));
   let rowHeight = $derived(density==='compact' ? details ? 50 : 40 : details ? 58 : 48);
   let offset = $state(0);
+  let synced = 0;
   let drawerTrack = $state<Track|null>(null), naturalHeight = $state(0);
   const expansion = new Tween(0,{duration:()=>motionDuration(240),easing:cubicOut});
   $effect(()=>{if(actionTrack) drawerTrack=actionTrack;});
@@ -29,6 +30,7 @@ import Check from '@lucide/svelte/icons/check';
   let drawerIndex = $derived(rows.findIndex(r=>r.kind==='track' && r.track.id===drawerTrack?.id));
   let extra = $derived(drawerIndex<0 ? 0 : expansion.current);
   let range = $derived(drawerWindow(Math.max(0, scroll - offset), height, rows.length, rowHeight,drawerIndex,extra));
+  let rangeStart = $derived(range.start), rangeEnd = $derived(range.end), rangeTop = $derived(range.top);
   function toggleGroup(key: string) { const next = new Set(collapsed); next.has(key) ? next.delete(key) : next.add(key); collapsed = next; }
   let albums = $derived([...new Map(tracks.map(t => [`${t.artist}\0${t.album}`, t])).values()]);
   let focusIndex = $state(0);
@@ -40,6 +42,7 @@ import Check from '@lucide/svelte/icons/check';
   let spineDrawerRow = $derived(spineDrawer<0 ? -1 : Math.floor(spineDrawer/spineColumns));
   let spineExtra = $derived(spineDrawerRow<0 ? 0 : expansion.current);
   let spineRange = $derived(drawerWindow(Math.max(0, scroll - offset), height, spineRows, 242,spineDrawerRow,spineExtra));
+  let spineStart = $derived(spineRange.start), spineEnd = $derived(spineRange.end), spineTop = $derived(spineRange.top);
   function keyboard(e: KeyboardEvent) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.target instanceof HTMLButtonElement) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -60,21 +63,30 @@ import Check from '@lucide/svelte/icons/check';
       spineWidth = node.clientWidth || 640;
       offset = root === node ? 0 : node.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - root.clientTop;
     };
-    const onscroll = () => { measure(); scroll = root.scrollTop; };
+    // Scroll events only record the offset; geometry reads force synchronous layout.
+    const onscroll = () => { synced = root.scrollTop; scroll = synced; };
     const observer = new ResizeObserver(measure);
-    observer.observe(root); if (root !== node) observer.observe(node);
+    observer.observe(root);
+    if (root !== node) {
+      observer.observe(node);
+      const pane = node.parentElement;
+      if (pane && pane !== root) observer.observe(pane);
+      const stage = root.querySelector('.now-stage');
+      if (stage) observer.observe(stage);
+    }
     root.addEventListener('scroll', onscroll, { passive: true }); measure();
+    synced = root.scrollTop;
     return () => { observer.disconnect(); root.removeEventListener('scroll', onscroll); };
   });
-  $effect(() => { const root = scrollRoot || viewport; if (root && Math.abs(root.scrollTop - scroll) > 1) root.scrollTop = scroll; });
+  $effect(() => { const root = scrollRoot || viewport; if (root && Math.abs(scroll - synced) > 1) { synced = scroll; root.scrollTop = scroll; } });
 </script>
 {#if !tracks.length}
   <div class="empty-state"><SearchX size={32} strokeWidth={1} /><h3>No tracks in this view</h3><p>Import audio or change filters.</p><button class="primary" onclick={onimport}><FolderPlus size={16} /> Import audio</button></div>
 {:else if lens === 'spines'}
   <div class="spine-viewport" class:shared-scroll={!!scrollRoot} bind:this={viewport}>
     <div style:height={spineRows * 242 + spineExtra + 12+'px'} style:position="relative">
-    <div style:position="absolute" style:inset="0 0 auto" style:top={spineRange.top + 12+'px'}>
-    {#each Array.from({length:spineRange.end-spineRange.start},(_,j)=>spineRange.start+j) as row (row)}
+    <div style:position="absolute" style:inset="0 0 auto" style:top={spineTop + 12+'px'}>
+    {#each Array.from({length:spineEnd-spineStart},(_,j)=>spineStart+j) as row (row)}
       <div class="spine-grid" style:height="242px" style:grid-template-columns={'repeat('+spineColumns+', 68px)'}>
       {#each albums.slice(row*spineColumns,(row+1)*spineColumns) as track,j (track.id)}
         {@const i = row*spineColumns+j}
@@ -91,9 +103,9 @@ import Check from '@lucide/svelte/icons/check';
   <div class="table-header" class:detailed={details}><span></span><span>#</span><span>Title <ArrowDown size={12} /></span><span class="artist-col">Artist</span><span class="album-col">Album</span><span class="duration-col">Time</span><span>Source</span><span></span></div>
   <div class="track-viewport" class:shared-scroll={!!scrollRoot} bind:this={viewport} role="grid" aria-label="Music library" aria-rowcount={rows.length} aria-activedescendant={focusRow ? 'row-'+encodeURIComponent(focusRow.key) : undefined} tabindex="0" onkeydown={keyboard}>
     <div class="track-spacer" style:height={`${rows.length * rowHeight + extra}px`}>
-      <div class="track-window" style:transform={`translateY(${range.top}px)`}>
-        {#each rows.slice(range.start, range.end) as row, index (row.key)}
-          {@const n = range.start + index}
+      <div class="track-window" style:transform={`translateY(${rangeTop}px)`}>
+        {#each rows.slice(rangeStart, rangeEnd) as row, index (row.key)}
+          {@const n = rangeStart + index}
           {#if row.kind === 'group'}
             <div role="row" id={'row-'+encodeURIComponent(row.key)} class="group-row" style:height={rowHeight+'px'} aria-rowindex={n+1}><button onclick={() => toggleGroup(row.key)} aria-expanded={!collapsed.has(row.key)}><span>{collapsed.has(row.key) ? '+' : '−'}</span><strong>{row.title}</strong><small>{collectionSummary(row.tracks)}</small></button></div>
           {:else}

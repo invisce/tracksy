@@ -29,7 +29,7 @@ export function createAura(canvas: HTMLCanvasElement, sample: ()=>{energy:number
       const dt=last?Math.min(100,now-last):16;last=now;energy+=(target-energy)*(1-Math.exp(-dt/(target>energy?65:220)));
       const palette=value.colors || neutralPalette;let colorMoving=false;
       colors=colors.map((c,i)=>c.map((v,b)=>{const delta=palette[i][b]-v;colorMoving ||= Math.abs(delta)>.003;return reduced?palette[i][b]:v+delta*(1-Math.exp(-dt/260));}));
-      const width=Math.min(800,Math.round(canvas.clientWidth*Math.min(1.5,devicePixelRatio || 1))),height=Math.min(800,Math.round(canvas.clientHeight*Math.min(1.5,devicePixelRatio || 1)));
+      const width=Math.min(384,Math.round(canvas.clientWidth*Math.min(1.5,devicePixelRatio || 1))),height=Math.min(384,Math.round(canvas.clientHeight*Math.min(1.5,devicePixelRatio || 1)));
       if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
       gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(time,reduced?0:now/1000);gl.uniform1f(bass,energy);gl.uniform2f(resolution,canvas.width,canvas.height);gl.uniform3fv(one,colors[0]);gl.uniform3fv(two,colors[1]);gl.drawArrays(gl.TRIANGLES,0,6);
       if (!reduced && (value.playing || energy>.005 || colorMoving)) frame=requestAnimationFrame(draw);

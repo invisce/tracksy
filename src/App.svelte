@@ -146,13 +146,17 @@ import Pencil from '@lucide/svelte/icons/pencil';
     if(compact){await setCompact(false);if(compact)return;}
     morph(()=>{if(immersive)layout('studio');tools='';palette=false;context=null;queueOpen=false;info='shortcuts';});
   }
-  function queueAnchor(node:HTMLElement){
+  function queueAnchor(node:HTMLElement,open=false){
     const root=node.closest('.music-canvas') as HTMLElement;
-    const measure=()=>{const area=root.getBoundingClientRect();node.style.setProperty('--queue-lift',(node.getBoundingClientRect().top-area.top)+'px');node.style.setProperty('--queue-height',area.height+'px');};
+    let baseLift=0;
+    const apply=()=>node.style.setProperty('--queue-lift',(baseLift-root.scrollTop)+'px');
+    const measure=()=>{const area=root.getBoundingClientRect();baseLift=node.getBoundingClientRect().top-area.top+root.scrollTop;node.style.setProperty('--queue-height',area.height+'px');apply();};
+    // Geometry is only read on layout changes; scrolling only shifts the already-known offset.
     const observer=new ResizeObserver(measure);observer.observe(node);observer.observe(root);
     const stage=root.querySelector('.now-stage');if(stage)observer.observe(stage);
-    root.addEventListener('scroll',measure,{passive:true});measure();
-    return {destroy(){observer.disconnect();root.removeEventListener('scroll',measure);}};
+    const onscroll=()=>{if(open)apply();};
+    root.addEventListener('scroll',onscroll,{passive:true});measure();
+    return {update(value:boolean){open=value;if(open)apply();},destroy(){observer.disconnect();root.removeEventListener('scroll',onscroll);}};
   }
   function showQueue() { if(immersive)layout('studio'); tools='';info='';context=null;queueOpen=true; }
   function openTools(view: Exclude<typeof tools,''>, ids: string[] = []) { morph(() => {
@@ -441,7 +445,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
             </Library>
           </section>
           <button class="pane-divider" aria-label="Resize queue pane using arrow keys" onpointerdown={resize} onkeydown={resizeKey}><span></span></button>
-          <div class="queue-slot" use:queueAnchor><aside id="queue-panel" class="up-next" class:queue-open={queueOpen} aria-label={queueOpen?'Expanded Up next':'Up next'}>
+          <div class="queue-slot" use:queueAnchor={queueOpen}><aside id="queue-panel" class="up-next" class:queue-open={queueOpen} aria-label={queueOpen?'Expanded Up next':'Up next'}>
             <QueueView tracks={queueTracks} current={w.current} expanded={queueOpen} onplay={i=>w.replaceQueue(w.queue,i,0,true)} onmove={reorderQueue} onremove={removeQueue} onclose={()=>queueOpen?closeQueue():showQueue()}/>
           </aside></div>
         </div>

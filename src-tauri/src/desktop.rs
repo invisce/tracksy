@@ -109,6 +109,11 @@ async fn desktop_boot(app: tauri::AppHandle) -> Result<Value, String> {
     let db = state.db.lock().map_err(|e| e.to_string())?;
     let session = session::load(&db,&state.root)?;
     let library = tracks(&db)?;
+    for t in &library {
+        if let Some(art) = t.track.artwork_url.as_deref().map(Path::new) {
+            ensure_thumb(&state.root, art);
+        }
+    }
     expose_covers(&app, &state.root, &library)?;
     for t in &library {
         register_gain(&state.engine, t);
@@ -126,12 +131,47 @@ fn cached_cover_path(root: &Path, track: &LibraryTrack) -> Option<PathBuf> {
     path.canonicalize().ok()
 }
 
+/// 160px sibling of a cached cover; list rows decode far less than full-size art while scrolling.
+fn thumb_path(root: &Path, artwork: &Path) -> Option<PathBuf> {
+    if artwork.parent()? != root.join("artwork") {
+        return None;
+    }
+    let mut name = artwork.file_stem()?.to_os_string();
+    name.push(".thumb.webp");
+    Some(artwork.with_file_name(name))
+}
+
+fn save_thumb(root: &Path, artwork: &Path, image: &image::DynamicImage) {
+    if let Some(thumb) = thumb_path(root, artwork) {
+        let _ = image
+            .thumbnail(160, 160)
+            .save_with_format(&thumb, image::ImageFormat::WebP);
+    }
+}
+
+fn ensure_thumb(root: &Path, artwork: &Path) {
+    let Some(thumb) = thumb_path(root, artwork) else {
+        return;
+    };
+    if thumb.is_file() {
+        return;
+    }
+    if let Ok(image) = image::open(artwork) {
+        save_thumb(root, artwork, &image);
+    }
+}
+
 fn expose_covers(app: &tauri::AppHandle, root: &Path, library: &[LibraryTrack]) -> Result<(), String> {
     let scope = app.asset_protocol_scope();
     for track in library {
         if let Some(path) = cached_cover_path(root, track) {
             // Windows can redirect individual cache files outside the directory's canonical path.
             scope.allow_file(path).map_err(|e| e.to_string())?;
+        }
+        if let Some(art) = track.track.artwork_url.as_deref().map(Path::new) {
+            if let Some(thumb) = thumb_path(root, art).and_then(|p| p.canonicalize().ok()) {
+                scope.allow_file(thumb).map_err(|e| e.to_string())?;
+            }
         }
     }
     Ok(())
@@ -311,6 +351,7 @@ fn import_one(path: &Path, root: &Path, db: &Connection) -> Result<LibraryTrack,
             .thumbnail(640, 640)
             .save_with_format(&out, image::ImageFormat::WebP)
             .ok()?;
+        save_thumb(root, &out, &image);
         Some(out.to_string_lossy().to_string())
     });
     let number = |key: ItemKey, gain: bool| {
@@ -467,6 +508,9 @@ fn edit_one(
                 let _ = std::fs::copy(saved, &path);
             }
             return Err(e.to_string());
+        }
+        if let Ok(image) = image::open(&artwork) {
+            save_thumb(&state.root, &artwork, &image);
         }
         track.track.artwork_url = Some(artwork.to_string_lossy().to_string());
     }
@@ -669,6 +713,9 @@ mod tests {
         let artwork = PathBuf::from(first.track.artwork_url.as_ref().unwrap());
         assert!(artwork.starts_with(root.join("artwork")));
         assert_eq!(image::guess_format(&std::fs::read(&artwork).unwrap()).unwrap(),image::ImageFormat::WebP);
+        let thumb = thumb_path(&root, &artwork).unwrap();
+        assert!(thumb.is_file());
+        assert_eq!(image::guess_format(&std::fs::read(&thumb).unwrap()).unwrap(),image::ImageFormat::WebP);
         assert_eq!(cached_cover_path(&root, &first), Some(artwork.canonicalize().unwrap()));
         let mut invalid = first.clone();
         invalid.track.artwork_url = Some(path.to_string_lossy().into_owned());

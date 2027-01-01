@@ -8,6 +8,8 @@
   import { formatTime, type Track } from '../lib/model';
   let {trackId = "", loopAvailable = false, phrase = null, onloop = () => {}, wave, nextWave = [], incomingStart = 0, pending = false, preparing = false, position, duration, pins, onseek, onbookmark, native, next, names = {}, overlapSeconds = 12, overlapEnabled = true, oninspect = () => {} }: {trackId?:string;loopAvailable?:boolean;phrase?:PhraseLoop|null;onloop?:(range:{startMs:number;endMs:number}|null)=>void; wave: number[][]; nextWave?:number[][]; incomingStart?:number; pending?: boolean; preparing?: boolean; position: number; duration: number; pins: number[]; onseek: (n: number) => void; onbookmark: () => void; native: boolean; next?: Track; names?: Record<number,string>; overlapSeconds?: number; overlapEnabled?: boolean; oninspect?: () => void } = $props();
   let progress = $derived(duration ? Math.min(100, position / duration * 100) : 0);
+  let timelineWidth=$state(0);
+  let progressPx=$derived(progress/100*timelineWidth);
   let editing=$state(false), a=$state(0), b=$state(0);
   let drag=$state<{id:number;start:number;end:number}|null>(null);
   let active=$derived(phrase?.trackId===trackId ? phrase : null);
@@ -66,7 +68,7 @@
   </form></div></div>
   <div class="ribbon-wave-row">
   <time class="ribbon-time">{formatTime(position)}</time>
-  <div class="ribbon-timeline">
+  <div class="ribbon-timeline" bind:clientWidth={timelineWidth}>
     {#if displayed.length}
       <svg class="waveform" class:pending viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
         {#if previewOverlap}<defs><linearGradient id="overlap-blend"><stop stop-color="var(--accent)"/><stop offset="1" stop-color="#36c9ec"/></linearGradient></defs><rect class="overlap-wash" x={1000-overlapWidth} y="4" width={overlapWidth} height="52" rx="4" fill="url(#overlap-blend)"/>{/if}
@@ -75,7 +77,8 @@
       </svg>
     {:else}<span class="wave-empty">{duration ? 'Analyzing the waveform…' : 'Choose a record to begin'}</span>{/if}
     {#if pending || preparing}<span class="wave-loading" class:audio-wait={preparing}>{preparing ? 'Preparing audio…' : 'Preparing waveform…'}</span>{/if}
-    <div class="ribbon-future" style:left={progress+'%'}></div><div class="playhead" style:left={progress+'%'}><i></i></div>
+    <div class="ribbon-shade"><div class="ribbon-future" style:transform={`translateX(${progressPx}px)`}></div></div>
+    <div class="playhead" style:transform={`translateX(${progressPx}px)`}><i></i></div>
     {#if selection}<div class="phrase-range" style:left={selection.startMs/Math.max(1,duration)*100+'%'} style:width={(selection.endMs-selection.startMs)/Math.max(1,duration)*100+'%'} aria-hidden="true"><span>A</span><span>B</span></div>{/if}
     {#if active}{#each ['startMs','endMs'] as edge}{@const key=edge as 'startMs'|'endMs'}<button class="loop-handle" style:left={active[key]/duration*100+'%'} aria-label={key==='startMs'?'Loop A':'Loop B'} title="Drag to adjust loop" onpointerdown={e=>{if(e.button!==0)return;handle=key;e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();}} onpointermove={adjustHandle} onpointerup={()=>handle=null} onpointercancel={()=>handle=null} onkeydown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const n=active![key]+(e.key==='ArrowRight'?100:-100);commitLoop(key==='startMs'?Math.min(n,active!.endMs-100):active!.startMs,key==='endMs'?Math.max(n,active!.startMs+100):active!.endMs);}}}>{key==='startMs'?'A':'B'}</button>{/each}{/if}
     {#each pins as pin}<button class="bookmark-pin" style:left={Math.min(100,pin/Math.max(1,duration)*100)+'%'} onclick={() => onseek(pin)} aria-label={'Seek to '+(names[pin] || 'bookmark')+' at '+formatTime(pin)} title={(names[pin] ? names[pin]+' · ' : '')+formatTime(pin)}></button>{/each}

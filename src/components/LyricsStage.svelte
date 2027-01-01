@@ -29,7 +29,7 @@
         {@const distance=start+i-index}
         {@const words=lineWords(line)}
         <button use:measureLine={line.start} class="lyric-line" style:--lyric-y={(offsets.get(start+i) || 0)+'px'} style:--lyric-scale={distance===0?1:fullscreen ? .68 : .82} class:lyric-active={distance===0 && !gap} class:lyric-past={distance<0} class:lyric-next={distance===1} class:lyric-distant={distance>1 || distance < -1} tabindex={Math.abs(distance)<=1?0:-1} aria-current={distance===0?'true':undefined} aria-label={'Seek to lyric at '+Math.floor(line.start/1000)+' seconds: '+(line.text || 'Instrumental')} onclick={()=>onseek(line.start)} dir="auto">
-          {#if words.length}{#each words as word}{@const p=wordProgress(word,position)}{@const lift=p>0&&p<1?Math.sin(p*Math.PI):0}<span class="timed-word" class:singing={p>0&&p<1} class:sung={p>=1} style:--word-progress={p*100+'%'} style:--word-lift={lift.toFixed(3)}>{word.text}</span>{/each}{:else}{line.text || '•••'}{/if}
+          {#if words.length}{#each words as word}{@const p=distance===0?wordProgress(word,position):0}{@const lift=distance===0&&p>0&&p<1?Math.sin(p*Math.PI):0}<span class="timed-word" class:singing={distance===0&&p>0&&p<1} class:sung={distance===0&&p>=1} style:--word-progress={p*100+'%'} style:--word-lift={lift.toFixed(3)}>{word.text}</span>{/each}{:else}{line.text || '•••'}{/if}
         </button>
       {/each}
     </div>
