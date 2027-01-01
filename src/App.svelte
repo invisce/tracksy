@@ -121,7 +121,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
   let bassEnergy=$state(0);
   let paletteColors=$state.raw<Palette>(neutralPalette);
   let bass=$derived(native?bassEnergy:(demoWave[Math.floor(w.position/40)%demoWave.length]?.[0] || 0)*.65);
-  // Quantized so the adaptive theme's full-window CSS repaint runs a few times a second, not at 60 fps.
+  // Quantize so adaptive-theme CSS repaints at a few Hz, not 60 fps.
   let themeBass=$derived(Math.round(bass*20)/20);
   let frame=0;
   const animate=(now:number)=>{frame=0;w.tick(now);if(w.playback.status==='Playing')frame=requestAnimationFrame(animate);};
@@ -151,7 +151,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
     let baseLift=0;
     const apply=()=>node.style.setProperty('--queue-lift',(baseLift-root.scrollTop)+'px');
     const measure=()=>{const area=root.getBoundingClientRect();baseLift=node.getBoundingClientRect().top-area.top+root.scrollTop;node.style.setProperty('--queue-height',area.height+'px');apply();};
-    // Geometry is only read on layout changes; scrolling only shifts the already-known offset.
+    // Measure on layout changes; scroll only offsets the stored value.
     const observer=new ResizeObserver(measure);observer.observe(node);observer.observe(root);
     const stage=root.querySelector('.now-stage');if(stage)observer.observe(stage);
     const onscroll=()=>{if(open)apply();};

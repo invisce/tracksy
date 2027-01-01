@@ -63,7 +63,7 @@ import Check from '@lucide/svelte/icons/check';
       spineWidth = node.clientWidth || 640;
       offset = root === node ? 0 : node.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - root.clientTop;
     };
-    // Scroll events only record the offset; geometry reads force synchronous layout.
+    // No geometry reads here: they force synchronous layout.
     const onscroll = () => { synced = root.scrollTop; scroll = synced; };
     const observer = new ResizeObserver(measure);
     observer.observe(root);

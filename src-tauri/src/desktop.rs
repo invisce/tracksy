@@ -131,7 +131,6 @@ fn cached_cover_path(root: &Path, track: &LibraryTrack) -> Option<PathBuf> {
     path.canonicalize().ok()
 }
 
-/// 160px sibling of a cached cover; list rows decode far less than full-size art while scrolling.
 fn thumb_path(root: &Path, artwork: &Path) -> Option<PathBuf> {
     if artwork.parent()? != root.join("artwork") {
         return None;
@@ -639,7 +638,7 @@ pub fn run() {
                         if energy_tick.elapsed() >= Duration::from_millis(16) {
                             let energy = relay_engine.energy.snapshot();
                             let signature = (energy.energy.to_bits(), energy.available);
-                            // Only speak when the level moves, so a paused app sends no 60 Hz IPC.
+                            // Emit on change only; no 60 Hz IPC while paused.
                             if last_energy != Some(signature) {
                                 last_energy = Some(signature);
                                 let _ = handle.emit("tracksy://fft-energy", energy);
