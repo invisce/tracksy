@@ -88,7 +88,7 @@ impl Callback {
             let output = self.edge.frame(input);
             frame.copy_from_slice(&output);
             #[cfg(feature = "desktop")]
-            let _ = self.tap.push(output);
+            if input.is_some() { let _ = self.tap.push(output); }
         }
         controls.clock.consumed.fetch_add(frames, Ordering::Release);
         controls.reset.advance(&controls.position, frames);
@@ -208,19 +208,19 @@ pub(super) fn start(
                     }
                     check = Instant::now();
                 }
-                if output
+                let headless = output
                     .stream
                     .lock()
                     .unwrap_or_else(|e| e.into_inner())
-                    .is_none()
-                {
+                    .is_none();
+                if headless {
                     callback
                         .lock()
                         .unwrap_or_else(|e| e.into_inner())
                         .headless_tick(&controls);
                 }
                 drop(output);
-                std::thread::sleep(Duration::from_millis(10));
+                std::thread::sleep(Duration::from_millis(if headless { 10 } else { 50 }));
             }
         })
         .expect("Could not start audio output");

@@ -345,6 +345,7 @@ impl AudioEngineHandle {
     ) {
         let mut active_pcm_samples = Pcm::default();
         let mut prefetched_id = String::new();
+        let mut primed_id = String::new();
         let mut active_sample_cursor = 0usize;
         let mut active_duration_ms = 0u64;
         let mut transition: Option<Transition> = None;
@@ -855,6 +856,7 @@ impl AudioEngineHandle {
                     reset.request(total_track_frames);
                 }
             }
+            let playing = is_playing_atomic.load(Ordering::Acquire);
             let current_id = queue_arc
                 .lock()
                 .ok()
@@ -869,12 +871,21 @@ impl AudioEngineHandle {
                         preload.prefetch(path, next.duration_ms);
                     }
                     prefetched_id = next.id.clone();
+                    primed_id.clear();
                 }
-                if let TrackSource::Local{path}=&next.source{if transition.is_none(){if let Some(mut prepared)=preload.ready(path){let start=(settings.incoming_start*MASTER_SAMPLE_RATE as f64) as usize*2;let _=prepared.samples.refresh(start);}}}
+                if playing && transition.is_none() && primed_id != next.id {
+                    if let TrackSource::Local { path } = &next.source {
+                        if let Some(mut prepared) = preload.ready(path) {
+                            let start=(settings.incoming_start*MASTER_SAMPLE_RATE as f64) as usize*2;
+                            let _=prepared.samples.refresh(start);
+                            primed_id = next.id.clone();
+                        }
+                    }
+                }
             } else {
                 prefetched_id.clear();
+                primed_id.clear();
             }
-            let playing = is_playing_atomic.load(Ordering::Acquire);
             let phrase = reset.loop_bounds();
             let remaining = active_pcm_samples
                 .len()
@@ -989,7 +1000,7 @@ impl AudioEngineHandle {
                 }
             }
 
-            thread::sleep(Duration::from_millis(5));
+            thread::sleep(Duration::from_millis(if playing { 5 } else { 25 }));
         }
     }
 

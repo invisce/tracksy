@@ -304,12 +304,9 @@
 :root[data-motion=reduced] *,:root[data-motion=reduced] *::before,:root[data-motion=reduced] *::after{animation:none!important;transition-property:opacity,color,background-color,border-color!important;transition-duration:100ms!important;scroll-behavior:auto!important}
 :root[data-motion=reduced] .lyric-line{filter:none!important}
 :root[data-motion=off] *,:root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@keyframes adaptive-breathe{0%{transform:translate3d(-1.5%,-1%,0) scale(1)}50%{transform:translate3d(1.5%,1%,0) scale(1.04)}100%{transform:translate3d(-1.5%,-1%,0) scale(1)}}
 :root[data-theme=adaptive] .app-shell{position:relative}
-:root[data-theme=adaptive] .app-shell::before{content:'';position:fixed;inset:-8%;pointer-events:none;z-index:0;background:radial-gradient(circle at 18% 22%,rgb(var(--accent-rgb,255 183 197) / calc(0.08 * var(--glow,1) + 0.08 * var(--energy,0))),transparent 46%),radial-gradient(circle at 82% 76%,rgb(var(--accent-rgb,255 183 197) / calc(0.06 * var(--glow,1) + 0.07 * var(--energy,0))),transparent 50%);transition:opacity 500ms ease;animation:adaptive-breathe 16s ease-in-out infinite}
+:root[data-theme=adaptive] .app-shell::before{content:'';position:fixed;inset:-8%;pointer-events:none;z-index:0;background:radial-gradient(circle at 18% 22%,rgb(var(--accent-rgb,255 183 197) / calc(0.08 * var(--glow,1) + 0.08 * var(--energy,0))),transparent 46%),radial-gradient(circle at 82% 76%,rgb(var(--accent-rgb,255 183 197) / calc(0.06 * var(--glow,1) + 0.07 * var(--energy,0))),transparent 50%);transition:opacity 500ms ease}
 :root[data-theme=adaptive] .topbar,:root[data-theme=adaptive] .workspace-body,:root[data-theme=adaptive] .player-deck{position:relative;z-index:1}
 :root[data-theme=adaptive] .player-deck{transition:box-shadow 350ms ease,border-color 500ms ease;border-top-color:rgb(var(--accent-rgb,255 183 197) / calc(0.14 + 0.18 * var(--energy,0)));box-shadow:0 -12px 32px rgb(var(--accent-rgb,255 183 197) / calc(0.02 + 0.06 * var(--energy,0)))}
 :root[data-theme=adaptive] .transport-controls .play-button{transition:background-color 450ms ease,box-shadow 260ms ease,transform 180ms ease;box-shadow:4px 5px #03050a,0 0 calc(10px + 20px * var(--energy,0)) rgb(var(--accent-rgb,255 183 197) / calc(0.14 + 0.24 * var(--energy,0)))}
 :root[data-theme=adaptive] .top-navigation button,:root[data-theme=adaptive] .rail-playlist-row,:root[data-theme=adaptive] .crate-tabs button{transition:color 450ms ease,background-color 450ms ease,border-color 450ms ease}
-@media(prefers-reduced-motion:reduce){:root[data-theme=adaptive] .app-shell::before{animation:none}}
-:root[data-motion=reduced] .app-shell::before{animation:none}

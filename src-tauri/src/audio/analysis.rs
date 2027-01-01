@@ -42,9 +42,10 @@ impl Shared {
                     }
                     let target = if received { analyzer.energy() } else { 0.0 };
                     level += (target - level) * if target > level { 0.45 } else { 0.12 };
+                    if target == 0.0 && level < 0.001 { level = 0.0; }
                     shared.level.store(level.to_bits(), Ordering::Relaxed);
                     drop(shared);
-                    std::thread::sleep(Duration::from_millis(16));
+                    std::thread::sleep(Duration::from_millis(if received { 16 } else { 50 }));
                 }
             })
             .expect("Could not start bass analysis");

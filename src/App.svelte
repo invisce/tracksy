@@ -59,7 +59,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
 
   const w = new Workspace();
   $effect(()=>{if(w.ready)return applyAppearance(w.session.appearance);});
-  $effect(()=>{if(w.ready && w.session.appearance.accent==='adaptive')applyAdaptiveTheme(paletteColors,w.playback.volume,bass,w.session.appearance.glow);});
+  $effect(()=>{if(w.ready && w.session.appearance.accent==='adaptive')applyAdaptiveTheme(paletteColors,w.playback.volume,themeBass,w.session.appearance.glow);});
   const screenMode=new Fullscreen(fullscreenWindow);
   const fullscreenError=(e:unknown)=>w.notify('Fullscreen: '+e);
   let compact=$state(false);
@@ -121,6 +121,11 @@ import Pencil from '@lucide/svelte/icons/pencil';
   let bassEnergy=$state(0);
   let paletteColors=$state.raw<Palette>(neutralPalette);
   let bass=$derived(native?bassEnergy:(demoWave[Math.floor(w.position/40)%demoWave.length]?.[0] || 0)*.65);
+  // Quantized so the adaptive theme's full-window CSS repaint runs a few times a second, not at 60 fps.
+  let themeBass=$derived(Math.round(bass*20)/20);
+  let frame=0;
+  const animate=(now:number)=>{frame=0;w.tick(now);if(w.playback.status==='Playing')frame=requestAnimationFrame(animate);};
+  $effect(()=>{if(w.playback.status==='Playing' && !frame)frame=requestAnimationFrame(animate);});
 
   function activity() { idle = false; clearTimeout(idleTimer); idleTimer = setTimeout(() => idle = true, 3500); }
   function layout(value: Layout) {
@@ -288,9 +293,8 @@ import Pencil from '@lucide/svelte/icons/pencil';
     return ()=>controller.abort();
   });
   onMount(() => {
-    let destroyed = false,closing=false; let unsubscribe = () => {}; let unclose = () => {}; let unmeasure = () => {}; let frame = 0;
-    const animate = (now: number) => { w.tick(now); frame = requestAnimationFrame(animate); };
-    frame = requestAnimationFrame(animate); activity();
+    let destroyed = false,closing=false; let unsubscribe = () => {}; let unclose = () => {}; let unmeasure = () => {};
+    activity();
     (async () => {
       if (native && !destroyed) {
         try {
@@ -317,7 +321,7 @@ import Pencil from '@lucide/svelte/icons/pencil';
       }
     })().catch(e => { if (!destroyed) w.notify('Desktop setup failed: '+e); });
     const autosave = setInterval(() => w.flush(), 5000);
-    return () => { destroyed = true; unsubscribe(); unclose(); unmeasure(); cancelAnimationFrame(frame); clearTimeout(idleTimer); clearTimeout(w.timer); clearTimeout(w.messageTimer); clearInterval(autosave); };
+    return () => { destroyed = true; unsubscribe(); unclose(); unmeasure(); cancelAnimationFrame(frame); frame = 0; clearTimeout(idleTimer); clearTimeout(w.timer); clearTimeout(w.messageTimer); clearInterval(autosave); };
   });
 </script>
 

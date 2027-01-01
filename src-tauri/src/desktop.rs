@@ -559,6 +559,7 @@ pub fn run() {
                     let mut energy_tick = Instant::now();
                     let mut clock_tick = Instant::now();
                     let mut last_clock = None;
+                    let mut last_energy = None;
                     loop {
                         match events.recv_timeout(Duration::from_millis(16)) {
                             Ok(AudioEvent::StateChanged(p)) => {
@@ -592,7 +593,13 @@ pub fn run() {
                             clock_tick = Instant::now();
                         }
                         if energy_tick.elapsed() >= Duration::from_millis(16) {
-                            let _ = handle.emit("tracksy://fft-energy",relay_engine.energy.snapshot());
+                            let energy = relay_engine.energy.snapshot();
+                            let signature = (energy.energy.to_bits(), energy.available);
+                            // Only speak when the level moves, so a paused app sends no 60 Hz IPC.
+                            if last_energy != Some(signature) {
+                                last_energy = Some(signature);
+                                let _ = handle.emit("tracksy://fft-energy", energy);
+                            }
                             energy_tick = Instant::now();
                         }
                     }

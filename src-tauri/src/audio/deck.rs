@@ -87,7 +87,7 @@ impl Pcm {
                             && window.end() >= wanted.saturating_add(AHEAD).min(total))
                     {
                         let guard = shared.window.lock().unwrap_or_else(|e| e.into_inner());
-                        drop(shared.wake.wait_timeout(guard, Duration::from_millis(20)));
+                        drop(shared.wake.wait_timeout(guard, Duration::from_millis(50)));
                         continue;
                     }
                     let contiguous = window.frame(wanted).is_some();
