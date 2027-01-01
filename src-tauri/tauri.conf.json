@@ -31,6 +31,7 @@
   "bundle": {
     "active": true,
     "targets": ["nsis", "msi"],
+    "license": "MIT",
     "icon": ["icons/icon.ico"]
   }
 }

@@ -40,3 +40,7 @@ npm run check
 npm test
 cargo clippy --manifest-path src-tauri/Cargo.toml --features desktop -- -D warnings
 ```
+
+## License
+
+[MIT](LICENSE)
